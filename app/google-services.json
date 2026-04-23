@@ -1,0 +1,69 @@
+{
+  "project_info": {
+    "project_number": "326104460959",
+    "firebase_url": "https://tasks-789c6-default-rtdb.firebaseio.com",
+    "project_id": "tasks-789c6",
+    "storage_bucket": "tasks-789c6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:326104460959:android:7fd1a4d9b58ae63d62fcaa",
+        "android_client_info": {
+          "package_name": "com.example.memorystorage"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "326104460959-udssta13pjsk5af963iotta9i04ce63q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEu1NHLbxelWWxrRRGxucoXaUpPC2xK6w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "326104460959-udssta13pjsk5af963iotta9i04ce63q.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:326104460959:android:325d0e27969d276162fcaa",
+        "android_client_info": {
+          "package_name": "com.example.tasks"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "326104460959-udssta13pjsk5af963iotta9i04ce63q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEu1NHLbxelWWxrRRGxucoXaUpPC2xK6w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "326104460959-udssta13pjsk5af963iotta9i04ce63q.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

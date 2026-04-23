@@ -1,0 +1,30 @@
+package com.example.memorystorage.Enums;
+/**
+ * Enum המייצג מהירויות שעון נפוצות של זכרונות RAM.
+ */
+public enum MemorySpeed {
+    MHZ_800("800 MHz"),
+    MHZ_1066("1066 MHz"),
+    MHZ_1333("1333 MHz"),
+    MHZ_1600("1600 MHz"),
+    MHZ_2133("2133 MHz"),
+    MHZ_2400("2400 MHz"),
+    MHZ_2666("2666 MHz"),
+    MHZ_3000("3000 MHz"),
+    MHZ_3200("3200 MHz"),
+    MHZ_3600("3600 MHz"),
+    MHZ_4800("4800 MHz"),
+    MHZ_5200("5200 MHz"),
+    MHZ_6000("6000 MHz");
+
+    private final String label;
+
+    MemorySpeed(String label) {
+        this.label = label;
+    }
+
+    @Override
+    public String toString() {
+        return label;
+    }
+}
