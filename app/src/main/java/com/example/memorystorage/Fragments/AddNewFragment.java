@@ -21,6 +21,8 @@ import com.example.memorystorage.Enums.FormFactor;
 import com.example.memorystorage.Enums.MemoryCapacity;
 import com.example.memorystorage.Enums.MemoryGeneration;
 import com.example.memorystorage.Enums.MemorySpeed;
+import com.example.memorystorage.Models.MemoryStick;
+import com.example.memorystorage.Network.FBRef;
 import com.example.memorystorage.R;
 
 import java.util.ArrayList;
@@ -43,7 +45,7 @@ public class AddNewFragment extends Fragment {
     private MemoryCapacity selectedCapacity;
     private MemoryGeneration selectedGeneration;
     private MemorySpeed selectedSpeed;
-    private String manufacturer, serial;
+    private String manufacturer, serial, extraInfo;
 
 
     public AddNewFragment() {
@@ -190,8 +192,14 @@ public class AddNewFragment extends Fragment {
         } else {
             manufacturer = eTManufacturer.getText().toString();
             serial = eTSerialNumber.getText().toString();
+            if (extraInfo == null || extraInfo.isEmpty()) {
+                extraInfo = "Typed by the user";
+            }
 
-            // TODO: add alert dialog and then write object to firestore
+            MemoryStick stick = new MemoryStick(selectedCapacity, selectedGeneration, selectedFormFactor,
+                    selectedSpeed.ordinal(), manufacturer, serial, extraInfo);
+            FBRef.refInventory.add(stick);
+
             Toast.makeText(getContext(), "Stick logged: " + selectedGeneration + ", " +
                     selectedCapacity + " at " + selectedSpeed, Toast.LENGTH_SHORT).show();
         }

@@ -10,18 +10,18 @@ public class MemoryStick {
     private MemoryGeneration generation;
     private FormFactor formFactor;
     private int speedMHz;
-    private String manufacturer;
-    private String serialNumber;
+    private String manufacturer, serialNumber, extra_inf;
 
     public MemoryStick() {}
 
-    public MemoryStick(MemoryCapacity capacity, MemoryGeneration generation, FormFactor formFactor, int speedMHz, String manufacturer, String serialNumber) {
+    public MemoryStick(MemoryCapacity capacity, MemoryGeneration generation, FormFactor formFactor, int speedMHz, String manufacturer, String serialNumber, String extra_inf) {
         this.capacity = capacity;
         this.generation = generation;
         this.formFactor = formFactor;
         this.speedMHz = speedMHz;
         this.manufacturer = manufacturer;
         this.serialNumber = serialNumber;
+        this.extra_inf = extra_inf;
     }
 
     public String getId() {
@@ -79,4 +79,13 @@ public class MemoryStick {
     public void setSerialNumber(String serialNumber) {
         this.serialNumber = serialNumber;
     }
+
+    public String getExtra_inf() {
+        return extra_inf;
+    }
+
+    public void setExtra_inf(String extra_inf) {
+        this.extra_inf = extra_inf;
+    }
+
 }

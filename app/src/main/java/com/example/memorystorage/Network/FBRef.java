@@ -3,6 +3,8 @@ package com.example.memorystorage.Network;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 /**
  * @author		Albert Levy albert.school2015@gmail.com
@@ -39,12 +41,14 @@ public class FBRef {
      * Static reference to the Firebase Realtime Database service.
      * Used as the entry point for accessing the database.
      */
-    public static FirebaseDatabase FBDB = FirebaseDatabase.getInstance();
+    public static FirebaseDatabase RTDB = FirebaseDatabase.getInstance();
     /**
      * Static reference to the "Users" node in the Firebase Realtime Database.
      * This node can be used to store general user information.
      */
-    public static DatabaseReference refRoot=FBDB.getReference("MemSticks");
+    public static DatabaseReference refRoot=RTDB.getReference("MemSticks");
     public static DatabaseReference refUsers=refRoot.child("Users");
 
+    public static FirebaseFirestore FSDB = FirebaseFirestore.getInstance();
+    public static CollectionReference refInventory = FSDB.collection("inventory");
 }
