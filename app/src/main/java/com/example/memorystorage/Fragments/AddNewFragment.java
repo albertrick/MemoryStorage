@@ -65,11 +65,11 @@ import java.util.List;
 public class AddNewFragment extends Fragment {
 
     // רכיבי ממשק המשתמש
-    private TextView tVTitle;
-    private ImageView iVFront, iVBack;
-    private Button btnTakePhoto, btnEnterData;
-    private Spinner spFormFactor, spCapacity, spGeneration, spSpeed;
-    private EditText eTManufacturer, eTSerialNumber;
+    private TextView addTVTitle;
+    private ImageView addIVFront, addIVBack;
+    private Button addBtnTakePhoto, addBtnEnterData;
+    private Spinner addSpFormFactor, addSpCapacity, addSpGeneration, addSpSpeed;
+    private EditText addETManufacturer, addETSerialNumber;
 
     // משתנים גלובליים לשמירת הבחירות - כעת כולם מטיפוס Enum
     private FormFactor selectedFormFactor;
@@ -84,11 +84,9 @@ public class AddNewFragment extends Fragment {
     private static final int REQUEST_FULL_IMAGE_CAPTURE = 202;
 
     private String currentPath, imagePath;
-    private Bitmap imageBitmap;
     private GeminiManager geminiManager;
     private int photosCount;
     private ArrayList<Bitmap> photos;
-    private Bitmap tmpImage;
     private MemoryStick editStick;
     private boolean isEditMode = false;
 
@@ -143,11 +141,11 @@ public class AddNewFragment extends Fragment {
         if (getArguments() != null && getArguments().containsKey("edit_stick")) {
             editStick = (MemoryStick) getArguments().getSerializable("edit_stick");
             isEditMode = true;
-            tVTitle.setText("Edit Memory Stick"); // שינוי כותרת המסך
-            btnEnterData.setText("Update stick in inventory"); // שינוי טקסט הלחצן
+            addTVTitle.setText("Edit Memory Stick"); // שינוי כותרת המסך
+            addBtnEnterData.setText("Update stick in inventory"); // שינוי טקסט הלחצן
             fillFieldsFromMemoryStick(editStick);
         }
-        btnTakePhoto.setOnClickListener(new View.OnClickListener() {
+        addBtnTakePhoto.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 if (photosCount < 2) {
@@ -157,71 +155,37 @@ public class AddNewFragment extends Fragment {
                 }
             }
         });
-        btnEnterData.setOnClickListener(new View.OnClickListener() {
+        addBtnEnterData.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 logToInv(view);
             }
         });
-        spCapacity.setSelection(2);
-
     }
 
     private void initViews(View view) {
-        tVTitle = view.findViewById(R.id.tVTitle);
+        addTVTitle = view.findViewById(R.id.addTVTitle);
 
-        iVFront = view.findViewById(R.id.iVFront);
-        iVBack = view.findViewById(R.id.iVBack);
+        addIVFront = view.findViewById(R.id.addIVFront);
+        addIVBack = view.findViewById(R.id.addIVBack);
 
-        btnTakePhoto = view.findViewById(R.id.btnTakePhoto);
-        spFormFactor = view.findViewById(R.id.spFormFactor);
-        spCapacity = view.findViewById(R.id.spCapacity);
-        spGeneration = view.findViewById(R.id.spGeneration);
-        spSpeed = view.findViewById(R.id.spSpeed);
+        addBtnTakePhoto = view.findViewById(R.id.addBtnTakePhoto);
+        addSpFormFactor = view.findViewById(R.id.addSpFormFactor);
+        addSpCapacity = view.findViewById(R.id.addSpCapacity);
+        addSpGeneration = view.findViewById(R.id.addSpGeneration);
+        addSpSpeed = view.findViewById(R.id.addSpSpeed);
 
-        eTManufacturer = view.findViewById(R.id.eTManufacturer);
-        eTSerialNumber = view.findViewById(R.id.eTSerialNumber);
+        addETManufacturer = view.findViewById(R.id.addETManufacturer);
+        addETSerialNumber = view.findViewById(R.id.addETSerialNumber);
 
-        btnEnterData = view.findViewById(R.id.btnEnterData);
+        addBtnEnterData = view.findViewById(R.id.addBtnEnterData);
     }
 
     private void setupAllSpinners() {
-        setupSpinner(spFormFactor, getEnumNamesWithPrompt(FormFactor.values()), "FormFactor");
-        setupSpinner(spCapacity, getEnumNamesWithPrompt(MemoryCapacity.values()), "Capacity");
-        setupSpinner(spGeneration, getEnumNamesWithPrompt(MemoryGeneration.values()), "Generation");
-        setupSpinner(spSpeed, getEnumNamesWithPrompt(MemorySpeed.values()), "Speed");
-    }
-
-    /**
-     * פונקציה המכינה את המסך למצב עריכה.
-     * השינויים: מילוי שדות, עדכון ה-ID הקיים, ושינוי טקסטים בלחצן ובכותרת.
-     */
-    private void fillFieldsFromMemoryStick(MemoryStick stick) {
-        if (stick == null) return;
-
-        eTManufacturer.setText(stick.getManufacturer());
-        eTSerialNumber.setText(stick.getSerialNumber());
-        keyID = stick.getKeyId(); // שמירת ה-ID המקורי לעדכון
-        spFormFactor.setSelection(stick.getFormFactor().ordinal() + 1);
-        spCapacity.setSelection(stick.getCapacity().ordinal() + 1);
-        spGeneration.setSelection(stick.getGeneration().ordinal() + 1);
-        if (stick.getSpeed() != null) {
-            spSpeed.setSelection(stick.getSpeed().ordinal() + 1);
-        }        Toast.makeText(getContext(), "displayed", Toast.LENGTH_SHORT).show();
-    }
-
-    /**
-     * פונקציית עזר להמרת Enum לרשימת מחרוזות עם כותרת "Choose:"
-     * משתמשת בשמות ה-Enum (name) לצורך ה-mapping ב-switch, אך ה-Spinner יציג את ה-toString().
-     */
-    private List<String> getEnumNamesWithPrompt(Object[] enumValues) {
-        List<String> list = new ArrayList<>();
-        list.add("Choose:");
-        for (Object value : enumValues) {
-            // שים לב: אנו מוסיפים את שם ה-Enum (הקבוע) כדי שנוכל להשתמש ב-valueOf מאוחר יותר
-            list.add(((Enum<?>) value).name());
-        }
-        return list;
+        setupSpinner(addSpFormFactor, getEnumNamesWithPrompt(FormFactor.values()), "FormFactor");
+        setupSpinner(addSpCapacity, getEnumNamesWithPrompt(MemoryCapacity.values()), "Capacity");
+        setupSpinner(addSpGeneration, getEnumNamesWithPrompt(MemoryGeneration.values()), "Generation");
+        setupSpinner(addSpSpeed, getEnumNamesWithPrompt(MemorySpeed.values()), "Speed");
     }
 
     private void setupSpinner(Spinner spinner, List<String> data, String type) {
@@ -267,6 +231,20 @@ public class AddNewFragment extends Fragment {
     }
 
     /**
+     * פונקציית עזר להמרת Enum לרשימת מחרוזות עם כותרת "Choose:"
+     * משתמשת בשמות ה-Enum (name) לצורך ה-mapping ב-switch, אך ה-Spinner יציג את ה-toString().
+     */
+    private List<String> getEnumNamesWithPrompt(Object[] enumValues) {
+        List<String> list = new ArrayList<>();
+        list.add("Choose:");
+        for (Object value : enumValues) {
+            // שים לב: אנו מוסיפים את שם ה-Enum (הקבוע) כדי שנוכל להשתמש ב-valueOf מאוחר יותר
+            list.add(((Enum<?>) value).name());
+        }
+        return list;
+    }
+
+    /**
      * פונקציית עזר להצגת טקסט ידידותי בספינר
      */
     private String getDisplayText(String type, String enumName) {
@@ -303,6 +281,24 @@ public class AddNewFragment extends Fragment {
     }
 
     /**
+     * פונקציה המכינה את המסך למצב עריכה.
+     * השינויים: מילוי שדות, עדכון ה-ID הקיים, ושינוי טקסטים בלחצן ובכותרת.
+     */
+    private void fillFieldsFromMemoryStick(MemoryStick stick) {
+        if (stick == null) return;
+
+        addETManufacturer.setText(stick.getManufacturer());
+        addETSerialNumber.setText(stick.getSerialNumber());
+        keyID = stick.getKeyId(); // שמירת ה-ID המקורי לעדכון
+        addSpFormFactor.setSelection(stick.getFormFactor().ordinal() + 1);
+        addSpCapacity.setSelection(stick.getCapacity().ordinal() + 1);
+        addSpGeneration.setSelection(stick.getGeneration().ordinal() + 1);
+        if (stick.getSpeed() != null) {
+            addSpSpeed.setSelection(stick.getSpeed().ordinal() + 1);
+        }        Toast.makeText(getContext(), "displayed", Toast.LENGTH_SHORT).show();
+    }
+
+    /**
      * This method is called when the user clicks the "Add Photo" button.
      * It opens the camera to take a photo and saves it to a temporary file.
      *
@@ -314,7 +310,7 @@ public class AddNewFragment extends Fragment {
         try {
             File imgFile = File.createTempFile(filename,".jpg",storageDir);
             imagePath = imgFile.getAbsolutePath();
-            currentPath = imgFile.getParentFile().getParentFile().getAbsolutePath();
+//            currentPath = imgFile.getParentFile().getParentFile().getAbsolutePath();
             Uri imageUri = FileProvider.getUriForFile(getContext(),"com.example.memorystorage.fileprovider",imgFile);
             Intent takePicIntent = new Intent();
             takePicIntent.setAction(MediaStore.ACTION_IMAGE_CAPTURE);
@@ -342,17 +338,16 @@ public class AddNewFragment extends Fragment {
         super.onActivityResult(requestCode, resultCode, data_back);
         if ((resultCode == Activity.RESULT_OK)
                 && (requestCode == REQUEST_FULL_IMAGE_CAPTURE)) {
-            imageBitmap = BitmapFactory.decodeFile(imagePath);
-//            tmpImage = (Bitmap) data_back.getExtras().get("data");
+            Bitmap imageBitmap = BitmapFactory.decodeFile(imagePath);
             if (imageBitmap != null) {
                 photosCount++;
                 photos.add(imageBitmap);
                 if (photosCount == 1) {
-                    btnTakePhoto.setText("Take back photo (2)");
-                    iVFront.setImageBitmap(imageBitmap);
+                    addBtnTakePhoto.setText("Take back photo (2)");
+                    addIVFront.setImageBitmap(imageBitmap);
                 } else {
-                    btnTakePhoto.setText("Prompt for details");
-                    iVBack.setImageBitmap(imageBitmap);
+                    addBtnTakePhoto.setText("Prompt for details");
+                    addIVBack.setImageBitmap(imageBitmap);
                 }
                 Toast.makeText(getContext(), "Saved image.", Toast.LENGTH_LONG).show();
             } else {
@@ -458,8 +453,8 @@ public class AddNewFragment extends Fragment {
             return;
         }
 
-        manufacturer = eTManufacturer.getText().toString();
-        serial = eTSerialNumber.getText().toString();
+        manufacturer = addETManufacturer.getText().toString();
+        serial = addETSerialNumber.getText().toString();
 
         AlertDialog.Builder adb = new AlertDialog.Builder(getContext());
 
@@ -507,17 +502,17 @@ public class AddNewFragment extends Fragment {
     }
 
     private void resetFields() {
-        spFormFactor.setSelection(0);
-        spCapacity.setSelection(0);
-        spGeneration.setSelection(0);
-        spSpeed.setSelection(0);
-        eTManufacturer.setText("");
-        eTSerialNumber.setText("");
+        addSpFormFactor.setSelection(0);
+        addSpCapacity.setSelection(0);
+        addSpGeneration.setSelection(0);
+        addSpSpeed.setSelection(0);
+        addETManufacturer.setText("");
+        addETSerialNumber.setText("");
         extraInfo = "";
         photosCount = 0;
         photos.clear();
-        btnTakePhoto.setText("Take front photo (1)");
-        iVFront.setImageResource(0);
-        iVBack.setImageResource(0);
+        addBtnTakePhoto.setText("Take front photo (1)");
+        addIVFront.setImageResource(0);
+        addIVBack.setImageResource(0);
     }
 }

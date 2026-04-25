@@ -1,5 +1,6 @@
 package com.example.memorystorage.Activities;
 
+import static com.example.memorystorage.Network.FBRef.getUser;
 import static com.example.memorystorage.Network.FBRef.refAuth;
 import static com.example.memorystorage.Network.FBRef.refUsers;
 
@@ -107,6 +108,7 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        getUser(refAuth.getCurrentUser());
         if (stayConnect) finish();
     }
 

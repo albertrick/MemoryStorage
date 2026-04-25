@@ -1,6 +1,7 @@
 package com.example.memorystorage.Network;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.firestore.CollectionReference;
@@ -50,5 +51,14 @@ public class FBRef {
     public static DatabaseReference refUsers=refRoot.child("Users");
 
     public static FirebaseFirestore FSDB = FirebaseFirestore.getInstance();
+    // Default path
     public static CollectionReference refInventory = FSDB.collection("inventory");
+
+    public static void getUser(FirebaseUser user) {
+        if (user != null) {
+            String uid = user.getUid();
+            refInventory = FSDB.collection("users").document(uid).collection("inventory");
+        }
+    }
+
 }

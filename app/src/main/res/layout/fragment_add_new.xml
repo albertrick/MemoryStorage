@@ -9,17 +9,17 @@
     <Space
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1" />
+        android:layout_weight="5" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="8"
+        android:layout_weight="90"
         android:gravity="center"
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/tVTitle"
+            android:id="@+id/addTVTitle"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -40,7 +40,7 @@
             android:orientation="horizontal">
 
             <ImageView
-                android:id="@+id/iVFront"
+                android:id="@+id/addIVFront"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="2"
@@ -53,7 +53,7 @@
                 android:layout_weight="1" />
 
             <ImageView
-                android:id="@+id/iVBack"
+                android:id="@+id/addIVBack"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="2"
@@ -67,7 +67,7 @@
             android:layout_weight="0.5" />
 
         <Button
-            android:id="@+id/btnTakePhoto"
+            android:id="@+id/addBtnTakePhoto"
             android:layout_width="wrap_content"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -86,7 +86,7 @@
             <TableRow
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_weight="1.5">
 
                 <TextView
                     android:layout_width="0dp"
@@ -94,11 +94,11 @@
                     android:layout_weight="1"
                     android:gravity="center_vertical"
                     android:text="FormFactor:"
-                    android:textSize="16dp"
+                    android:textSize="20dp"
                     android:textStyle="bold" />
 
                 <Spinner
-                    android:id="@+id/spFormFactor"
+                    android:id="@+id/addSpFormFactor"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
@@ -108,7 +108,7 @@
             <TableRow
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_weight="1.5">
 
                 <TextView
                     android:layout_width="0dp"
@@ -116,11 +116,11 @@
                     android:layout_weight="1"
                     android:gravity="center_vertical"
                     android:text="Capacity:"
-                    android:textSize="16dp"
+                    android:textSize="20dp"
                     android:textStyle="bold" />
 
                 <Spinner
-                    android:id="@+id/spCapacity"
+                    android:id="@+id/addSpCapacity"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
@@ -130,7 +130,7 @@
             <TableRow
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_weight="1.5">
 
                 <TextView
                     android:layout_width="0dp"
@@ -138,11 +138,11 @@
                     android:layout_weight="1"
                     android:gravity="center_vertical"
                     android:text="Generation:"
-                    android:textSize="16dp"
+                    android:textSize="20dp"
                     android:textStyle="bold" />
 
                 <Spinner
-                    android:id="@+id/spGeneration"
+                    android:id="@+id/addSpGeneration"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
@@ -152,7 +152,7 @@
             <TableRow
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_weight="1.5">
 
                 <TextView
                     android:layout_width="0dp"
@@ -160,11 +160,11 @@
                     android:layout_weight="1"
                     android:gravity="center_vertical"
                     android:text="Speed (MHz):"
-                    android:textSize="16dp"
+                    android:textSize="20dp"
                     android:textStyle="bold" />
 
                 <Spinner
-                    android:id="@+id/spSpeed"
+                    android:id="@+id/addSpSpeed"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
@@ -182,18 +182,17 @@
                     android:layout_weight="1"
                     android:gravity="center_vertical"
                     android:text="Manufacturer:"
-                    android:textSize="16dp"
+                    android:textSize="20dp"
                     android:textStyle="bold" />
 
                 <EditText
-                    android:id="@+id/eTManufacturer"
+                    android:id="@+id/addETManufacturer"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:ems="10"
                     android:gravity="center_vertical"
-                    android:inputType="text"
-                    android:text="Null" />
+                    android:inputType="text" />
             </TableRow>
 
             <TableRow
@@ -207,18 +206,17 @@
                     android:layout_weight="1"
                     android:gravity="center_vertical"
                     android:text="Serial Number:"
-                    android:textSize="16dp"
+                    android:textSize="20dp"
                     android:textStyle="bold" />
 
                 <EditText
-                    android:id="@+id/eTSerialNumber"
+                    android:id="@+id/addETSerialNumber"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:ems="10"
                     android:gravity="center_vertical"
-                    android:inputType="text"
-                    android:text="Null" />
+                    android:inputType="text" />
             </TableRow>
         </TableLayout>
 
@@ -228,7 +226,7 @@
             android:layout_weight="0.5" />
 
         <Button
-            android:id="@+id/btnEnterData"
+            android:id="@+id/addBtnEnterData"
             android:layout_width="wrap_content"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -244,6 +242,6 @@
     <Space
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1" />
+        android:layout_weight="5" />
 
 </LinearLayout>

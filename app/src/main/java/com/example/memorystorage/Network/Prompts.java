@@ -20,7 +20,7 @@ public class Prompts {
             "1. formFactor: [DIMM, SO_DIMM]\n" +
             "2. capacity: [MB_256, MB_512, GB_1, GB_2, GB_4, GB_8, GB_16, GB_32, GB_64]\n" +
             "3. generation: [SDRAM, DDR, DDR2, DDR3, DDR3L, DDR4, DDR5]\n" +
-            "4. speed: [MHZ_800, MHZ_1066, MHZ_1333, MHZ_1600, MHZ_2133, MHZ_2400, MHZ_2666, MHZ_3000, MHZ_3200, MHZ_3600, MHZ_4800, MHZ_5200, MHZ_6000]\n" +
+            "4. speed: [MHZ_66, MHZ_100, MHZ_133, MHZ_200, MHZ_266, MHZ_333, MHZ_400, MHZ_533, MHZ_667, MHZ_800, MHZ_1066, MHZ_1333, MHZ_1600, MHZ_1866, MHZ_2133, MHZ_2400, MHZ_2666, MHZ_3000, MHZ_3200, MHZ_3600, MHZ_4800, MHZ_5200, MHZ_6000]\n" +
             "5. manufacturer: (string)\n" +
             "6. serialNumber: (string)\n\n" +
 
