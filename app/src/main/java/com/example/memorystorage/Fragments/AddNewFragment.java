@@ -118,12 +118,12 @@ public class AddNewFragment extends Fragment {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_CAMERA_PERMISSION) {
             if (!(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
-                Toast.makeText(getContext(), "Camera permission denied", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "Camera permission denied", Toast.LENGTH_LONG).show();
             }
         }
         if (requestCode == REQUEST_READ_EXTERNAL_STORAGE_PERMISSION) {
             if (!(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
-                Toast.makeText(getContext(), "External storage permission denied", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), "External storage permission denied", Toast.LENGTH_LONG).show();
             }
         }
     }
@@ -157,10 +157,10 @@ public class AddNewFragment extends Fragment {
                     adb.setPositiveButton("Confirm", (dialog, which) -> {
                             photosCount = 0;
                             photos.clear();
-                                addIVFront.setImageResource(0);
-                                addIVBack.setImageResource(0);
-                                addBtnTakePhoto.setText("Take front (1)");
-                            });
+                            addIVFront.setImageResource(0);
+                            addIVBack.setImageResource(0);
+                            addBtnTakePhoto.setText("Take front (1)");
+                    });
                     adb.setNegativeButton("Cancel", null);
                     adb.show();
                 }
@@ -172,7 +172,7 @@ public class AddNewFragment extends Fragment {
                 if (photosCount != 0) {
                     photosPrompt(getView());
                 } else {
-                    Toast.makeText(getContext(), "Please take at least one photo first", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), "Please take at least one photo first", Toast.LENGTH_LONG).show();
                 }
             }
         });
@@ -318,7 +318,7 @@ public class AddNewFragment extends Fragment {
         addSpGeneration.setSelection(stick.getGeneration().ordinal() + 1);
         if (stick.getSpeed() != null) {
             addSpSpeed.setSelection(stick.getSpeed().ordinal() + 1);
-        }        Toast.makeText(getContext(), "displayed", Toast.LENGTH_SHORT).show();
+        }
     }
 
     /**
@@ -386,49 +386,44 @@ public class AddNewFragment extends Fragment {
      * @param view The view that was clicked.
      */
     public void photosPrompt(View view) {
-//        ProgressDialog pD = new ProgressDialog(getContext());
-//        pD.setTitle("Sent Prompt");
-//        pD.setMessage("Waiting for response...");
-//        pD.setCancelable(false);
-//        pD.show();
-//        String prompt = PHOTOS_PROMPT;
-//        geminiManager.sendTextWithPhotosPrompt(prompt, photos,
-//                new GeminiCallback() {
-//                    @Override
-//                    public void onSuccess(String result) {
-//                        if (getActivity() == null) return;
-//
-//                        getActivity().runOnUiThread(() -> {
-//                            pD.dismiss();
-//                            MemoryStick newStick = parseJsonToStick(result);
-//                            if (newStick != null) {
-//                                fillFieldsFromMemoryStick(newStick);
-//                            } else {
-//                                Toast.makeText(getContext(), "AI result could not be parsed", Toast.LENGTH_SHORT).show();
-//                            }
-//                        });
-//                    }
-//                    @Override
-//                    public void onFailure(Throwable error) {
-//                        pD.dismiss();
-//                        if (getActivity() == null) return;
-//
-//                        getActivity().runOnUiThread(() -> {
-//                            pD.dismiss();
-//                            AlertDialog.Builder adb = new AlertDialog.Builder(getContext());
-//                            adb.setTitle("Error");
-//                            adb.setMessage("" + error.getMessage());
-//                            adb.setPositiveButton("OK", null);
-//                            adb.show();
-//
-//                            Toast.makeText(getContext(), "Error: " + error.getMessage(), Toast.LENGTH_LONG).show();
-//                        });
-//
-//                        Log.e(TAG, "Error: " + error.getMessage());
-//                    }
-//                });
-        MemoryStick newStick = new MemoryStick(FormFactor.SO_DIMM,MemoryCapacity.GB_4,MemoryGeneration.DDR3,MemorySpeed.MHZ_1333,"RAMAXEL","RMT3020EE68E9F-1333","Detected from sticker on the RAM module");
-        fillFieldsFromMemoryStick(newStick);
+        ProgressDialog pD = new ProgressDialog(getContext());
+        pD.setTitle("Sent Prompt");
+        pD.setMessage("Waiting for response...");
+        pD.setCancelable(false);
+        pD.show();
+        String prompt = PHOTOS_PROMPT;
+        geminiManager.sendTextWithPhotosPrompt(prompt, photos,
+                new GeminiCallback() {
+                    @Override
+                    public void onSuccess(String result) {
+                        if (getActivity() == null) return;
+                        getActivity().runOnUiThread(() -> {
+                            pD.dismiss();
+                            MemoryStick newStick = parseJsonToStick(result);
+                            if (newStick != null) {
+                                fillFieldsFromMemoryStick(newStick);
+                            } else {
+                                Toast.makeText(getContext(), "AI result could not be parsed", Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    }
+                    @Override
+                    public void onFailure(Throwable error) {
+                        if (getActivity() == null) return;
+                        getActivity().runOnUiThread(() -> {
+                            pD.dismiss();
+                            AlertDialog.Builder adb = new AlertDialog.Builder(getContext());
+                            adb.setTitle("Error in AI decoding");
+                            adb.setMessage("" + error.getMessage());
+                            adb.setPositiveButton("OK", null);
+                            adb.show();
+                        });
+
+                        Log.e(TAG, "Error: " + error.getMessage());
+                    }
+                });
+//        MemoryStick newStick = new MemoryStick(FormFactor.SO_DIMM,MemoryCapacity.GB_4,MemoryGeneration.DDR3,MemorySpeed.MHZ_1333,"RAMAXEL","RMT3020EE68E9F-1333","Detected from sticker on the RAM module");
+//        fillFieldsFromMemoryStick(newStick);
     }
 
     /**
@@ -534,7 +529,7 @@ public class AddNewFragment extends Fragment {
         extraInfo = "";
         photosCount = 0;
         photos.clear();
-        addBtnTakePhoto.setText("Take front photo (1)");
+        addBtnTakePhoto.setText("Take front (1)");
         addIVFront.setImageResource(0);
         addIVBack.setImageResource(0);
     }
