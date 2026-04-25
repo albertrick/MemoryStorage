@@ -67,7 +67,7 @@ public class AddNewFragment extends Fragment {
     // רכיבי ממשק המשתמש
     private TextView addTVTitle;
     private ImageView addIVFront, addIVBack;
-    private Button addBtnTakePhoto, addBtnEnterData;
+    private Button addBtnTakePhoto, addBtnPrompt, addBtnEnterData;
     private Spinner addSpFormFactor, addSpCapacity, addSpGeneration, addSpSpeed;
     private EditText addETManufacturer, addETSerialNumber;
 
@@ -151,7 +151,28 @@ public class AddNewFragment extends Fragment {
                 if (photosCount < 2) {
                     addPhoto(getView());
                 } else {
+                    AlertDialog.Builder adb = new AlertDialog.Builder(getContext());
+                    adb.setTitle("Delete photos !");
+                    adb.setMessage("Are you sure you want to delete all the photos?");
+                    adb.setPositiveButton("Confirm", (dialog, which) -> {
+                            photosCount = 0;
+                            photos.clear();
+                                addIVFront.setImageResource(0);
+                                addIVBack.setImageResource(0);
+                                addBtnTakePhoto.setText("Take front (1)");
+                            });
+                    adb.setNegativeButton("Cancel", null);
+                    adb.show();
+                }
+            }
+        });
+        addBtnPrompt.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (photosCount != 0) {
                     photosPrompt(getView());
+                } else {
+                    Toast.makeText(getContext(), "Please take at least one photo first", Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -170,6 +191,8 @@ public class AddNewFragment extends Fragment {
         addIVBack = view.findViewById(R.id.addIVBack);
 
         addBtnTakePhoto = view.findViewById(R.id.addBtnTakePhoto);
+        addBtnPrompt = view.findViewById(R.id.addBtnPrompt);
+
         addSpFormFactor = view.findViewById(R.id.addSpFormFactor);
         addSpCapacity = view.findViewById(R.id.addSpCapacity);
         addSpGeneration = view.findViewById(R.id.addSpGeneration);
@@ -343,11 +366,11 @@ public class AddNewFragment extends Fragment {
                 photosCount++;
                 photos.add(imageBitmap);
                 if (photosCount == 1) {
-                    addBtnTakePhoto.setText("Take back photo (2)");
                     addIVFront.setImageBitmap(imageBitmap);
+                    addBtnTakePhoto.setText("Take back (2)");
                 } else {
-                    addBtnTakePhoto.setText("Prompt for details");
                     addIVBack.setImageBitmap(imageBitmap);
+                    addBtnTakePhoto.setText("Reset photos!");
                 }
                 Toast.makeText(getContext(), "Saved image.", Toast.LENGTH_LONG).show();
             } else {

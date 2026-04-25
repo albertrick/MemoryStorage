@@ -13,16 +13,12 @@ if (localPropertiesFile.exists()) {
 
 android {
     namespace 'com.example.memorystorage'
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.example.memorystorage"
         minSdk 24
-        targetSdk 36
+        targetSdk 35
         versionCode 1
         versionName "1.0"
 
@@ -49,11 +45,8 @@ dependencies {
     implementation libs.activity.ktx
     implementation libs.appcompat
     implementation libs.constraintlayout
-    implementation libs.credentials
-    implementation libs.credentials.play.services.auth
     implementation libs.firebase.auth
     implementation libs.firebase.firestore
-    implementation libs.googleid
     implementation libs.material
     implementation libs.play.services.auth
     implementation libs.firebase.database

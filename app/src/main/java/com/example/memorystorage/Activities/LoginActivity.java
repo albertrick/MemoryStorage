@@ -122,7 +122,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void regoption() {
-        SpannableString ss = new SpannableString("Don't have an account?  Register here!");
+        SpannableString ss = new SpannableString("Don't have an account?\n Register here!");
         ClickableSpan span = new ClickableSpan() {
             @Override
             public void onClick(View textView) {
@@ -139,7 +139,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void logoption() {
-        SpannableString ss = new SpannableString("Already have an account?  Login here!");
+        SpannableString ss = new SpannableString("Already have an account?\n Login here!");
         ClickableSpan span = new ClickableSpan() {
             @Override
             public void onClick(View textView) {

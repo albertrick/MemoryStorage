@@ -66,12 +66,32 @@
             android:layout_height="0dp"
             android:layout_weight="0.5" />
 
-        <Button
-            android:id="@+id/addBtnTakePhoto"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:text="Take front photo (1)" />
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/addBtnTakePhoto"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="3"
+                android:text="Take front (1)" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+
+            <Button
+                android:id="@+id/addBtnPrompt"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="2"
+                android:text="Prompt AI" />
+
+        </LinearLayout>
 
         <Space
             android:layout_width="match_parent"

@@ -38,7 +38,6 @@
             android:layout_height="0dp"
             android:layout_weight="0.5" />
 
-        <!-- Fields -->
         <EditText
             android:id="@+id/eTname"
             android:layout_width="match_parent"
@@ -89,7 +88,6 @@
             android:layout_height="0dp"
             android:layout_weight="0.5" />
 
-        <!-- Traditional Login Button -->
         <Button
             android:id="@+id/btn"
             android:layout_width="match_parent"
@@ -103,7 +101,6 @@
             android:layout_height="0dp"
             android:layout_weight="0.5" />
 
-        <!-- Separator "OR" -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -135,19 +132,17 @@
             android:layout_height="0dp"
             android:layout_weight="0.5" />
 
-        <!-- Google Sign-In Button -->
-        <!-- Note: You can also use com.google.android.gms.common.SignInButton after adding the dependency -->
         <Button
             android:id="@+id/btnGoogle"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:backgroundTint="#FFFFFF"
-            android:onClick="signInWithGoogle"
             android:text="Sign in with Google"
             android:textColor="#757575"
             app:icon="@android:drawable/ic_menu_search"
             app:iconTint="@null" />
+<!--            android:onClick="signInWithGoogle" -->
 
         <Space
             android:layout_width="match_parent"
