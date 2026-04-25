@@ -12,14 +12,18 @@ public class Prompts {
             "  \"extra_info\": \"Detected from sticker on the RAM module\"\n" +
             "}";
 
-    public static final String PHOTOS_PROMPT = "Analyze these RAM stick images. " +
-            "Return only a JSON object with these fields: " +
-            "formFactor (DIMM, SO_DIMM), " +
-            "capacity (use GB_4, GB_8 etc), " +
-            "generation (DDR3, DDR4), " +
-            "speed in MHz, " +
-            "manufacturer and " +
-            "serial number. " +
-            "If unsure, leave null. "+
-            "Return only the data and only in the following JSON schema: " + STICK_SCHEMA;
+    public static final String PHOTOS_PROMPT = "Analyze these RAM stick images and extract technical specifications. " +
+            "You MUST return ONLY a JSON object following the schema provided. " +
+            "For the fields listed below, you MUST use ONLY the specific values provided in the brackets. " +
+            "If you cannot find a value, use null.\n\n" +
+
+            "1. formFactor: [DIMM, SO_DIMM]\n" +
+            "2. capacity: [MB_256, MB_512, GB_1, GB_2, GB_4, GB_8, GB_16, GB_32, GB_64]\n" +
+            "3. generation: [SDRAM, DDR, DDR2, DDR3, DDR3L, DDR4, DDR5]\n" +
+            "4. speed: [MHZ_800, MHZ_1066, MHZ_1333, MHZ_1600, MHZ_2133, MHZ_2400, MHZ_2666, MHZ_3000, MHZ_3200, MHZ_3600, MHZ_4800, MHZ_5200, MHZ_6000]\n" +
+            "5. manufacturer: (string)\n" +
+            "6. serialNumber: (string)\n\n" +
+
+            "Strict Requirement: Return ONLY the JSON data. No markdown, no explanations. " +
+            "Schema example: " + STICK_SCHEMA;
 }

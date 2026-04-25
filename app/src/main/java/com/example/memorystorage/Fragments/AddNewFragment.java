@@ -1,11 +1,30 @@
 package com.example.memorystorage.Fragments;
 
+import static com.example.memorystorage.Network.FBRef.refAuth;
+import static com.example.memorystorage.Network.FBRef.refInventory;
+import static com.example.memorystorage.Network.Prompts.PHOTOS_PROMPT;
+
+import android.app.Activity;
+import android.app.ProgressDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,6 +34,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.memorystorage.Enums.FormFactor;
@@ -23,8 +43,18 @@ import com.example.memorystorage.Enums.MemoryGeneration;
 import com.example.memorystorage.Enums.MemorySpeed;
 import com.example.memorystorage.Models.MemoryStick;
 import com.example.memorystorage.Network.FBRef;
+import com.example.memorystorage.Network.GeminiCallback;
+import com.example.memorystorage.Network.GeminiManager;
 import com.example.memorystorage.R;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.firestore.DocumentReference;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,27 +65,69 @@ import java.util.List;
 public class AddNewFragment extends Fragment {
 
     // רכיבי ממשק המשתמש
+    private TextView tVTitle;
+    private ImageView iVFront, iVBack;
+    private Button btnTakePhoto, btnEnterData;
     private Spinner spFormFactor, spCapacity, spGeneration, spSpeed;
     private EditText eTManufacturer, eTSerialNumber;
-    private Button btnTakePhoto, btnEnterData;
-    private ImageView iVFront, iVBack;
 
     // משתנים גלובליים לשמירת הבחירות - כעת כולם מטיפוס Enum
     private FormFactor selectedFormFactor;
     private MemoryCapacity selectedCapacity;
     private MemoryGeneration selectedGeneration;
     private MemorySpeed selectedSpeed;
-    private String manufacturer, serial, extraInfo;
+    private String keyID, manufacturer, serial, extraInfo;
 
+    private final String TAG = "addNewFragment";
+    private static final int REQUEST_CAMERA_PERMISSION = 101;
+    private static final int REQUEST_READ_EXTERNAL_STORAGE_PERMISSION = 102;
+    private static final int REQUEST_FULL_IMAGE_CAPTURE = 202;
 
-    public AddNewFragment() {
-        // Required empty public constructor
-    }
+    private String currentPath, imagePath;
+    private Bitmap imageBitmap;
+    private GeminiManager geminiManager;
+    private int photosCount;
+    private ArrayList<Bitmap> photos;
+    private Bitmap tmpImage;
+    private MemoryStick editStick;
+    private boolean isEditMode = false;
+
+    public AddNewFragment() {}
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+        if (ContextCompat.checkSelfPermission(getContext(), android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(getActivity(), new String[]{android.Manifest.permission.CAMERA}, REQUEST_CAMERA_PERMISSION);
+        }
+        if (ContextCompat.checkSelfPermission(getContext(), android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(getActivity(), new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE}, REQUEST_READ_EXTERNAL_STORAGE_PERMISSION);
+        }
         return inflater.inflate(R.layout.fragment_add_new, container, false);
+    }
+
+    /**
+     * onRequestPermissionsResult method
+     * <p> Method triggered by other activities returning result of permissions request
+     * </p>
+     *
+     * @param requestCode the request code triggered the activity
+     * @param permissions the array of permissions granted
+     * @param grantResults the array of permissions granted
+     */
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_CAMERA_PERMISSION) {
+            if (!(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
+                Toast.makeText(getContext(), "Camera permission denied", Toast.LENGTH_SHORT).show();
+            }
+        }
+        if (requestCode == REQUEST_READ_EXTERNAL_STORAGE_PERMISSION) {
+            if (!(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
+                Toast.makeText(getContext(), "External storage permission denied", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     @Override
@@ -64,9 +136,44 @@ public class AddNewFragment extends Fragment {
 
         initViews(view);
         setupAllSpinners();
+
+        geminiManager = GeminiManager.getInstance();
+        photos = new ArrayList<>();
+        photosCount = 0;
+        if (getArguments() != null && getArguments().containsKey("edit_stick")) {
+            editStick = (MemoryStick) getArguments().getSerializable("edit_stick");
+            isEditMode = true;
+            tVTitle.setText("Edit Memory Stick"); // שינוי כותרת המסך
+            btnEnterData.setText("Update stick in inventory"); // שינוי טקסט הלחצן
+            fillFieldsFromMemoryStick(editStick);
+        }
+        btnTakePhoto.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (photosCount < 2) {
+                    addPhoto(getView());
+                } else {
+                    photosPrompt(getView());
+                }
+            }
+        });
+        btnEnterData.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                logToInv(view);
+            }
+        });
+        spCapacity.setSelection(2);
+
     }
 
     private void initViews(View view) {
+        tVTitle = view.findViewById(R.id.tVTitle);
+
+        iVFront = view.findViewById(R.id.iVFront);
+        iVBack = view.findViewById(R.id.iVBack);
+
+        btnTakePhoto = view.findViewById(R.id.btnTakePhoto);
         spFormFactor = view.findViewById(R.id.spFormFactor);
         spCapacity = view.findViewById(R.id.spCapacity);
         spGeneration = view.findViewById(R.id.spGeneration);
@@ -75,10 +182,7 @@ public class AddNewFragment extends Fragment {
         eTManufacturer = view.findViewById(R.id.eTManufacturer);
         eTSerialNumber = view.findViewById(R.id.eTSerialNumber);
 
-        btnTakePhoto = view.findViewById(R.id.btnTakePhoto);
-
-        iVFront = view.findViewById(R.id.iVFront);
-        iVBack = view.findViewById(R.id.iVBack);
+        btnEnterData = view.findViewById(R.id.btnEnterData);
     }
 
     private void setupAllSpinners() {
@@ -86,6 +190,24 @@ public class AddNewFragment extends Fragment {
         setupSpinner(spCapacity, getEnumNamesWithPrompt(MemoryCapacity.values()), "Capacity");
         setupSpinner(spGeneration, getEnumNamesWithPrompt(MemoryGeneration.values()), "Generation");
         setupSpinner(spSpeed, getEnumNamesWithPrompt(MemorySpeed.values()), "Speed");
+    }
+
+    /**
+     * פונקציה המכינה את המסך למצב עריכה.
+     * השינויים: מילוי שדות, עדכון ה-ID הקיים, ושינוי טקסטים בלחצן ובכותרת.
+     */
+    private void fillFieldsFromMemoryStick(MemoryStick stick) {
+        if (stick == null) return;
+
+        eTManufacturer.setText(stick.getManufacturer());
+        eTSerialNumber.setText(stick.getSerialNumber());
+        keyID = stick.getKeyId(); // שמירת ה-ID המקורי לעדכון
+        spFormFactor.setSelection(stick.getFormFactor().ordinal() + 1);
+        spCapacity.setSelection(stick.getCapacity().ordinal() + 1);
+        spGeneration.setSelection(stick.getGeneration().ordinal() + 1);
+        if (stick.getSpeed() != null) {
+            spSpeed.setSelection(stick.getSpeed().ordinal() + 1);
+        }        Toast.makeText(getContext(), "displayed", Toast.LENGTH_SHORT).show();
     }
 
     /**
@@ -180,28 +302,222 @@ public class AddNewFragment extends Fragment {
         }
     }
 
-    public void takePhoto(View view) {
-        Toast.makeText(getContext(), "Opening Camera...", Toast.LENGTH_SHORT).show();
+    /**
+     * This method is called when the user clicks the "Add Photo" button.
+     * It opens the camera to take a photo and saves it to a temporary file.
+     *
+     * @param view The view that was clicked.
+     */
+    public void addPhoto(View view) {
+        String filename = "tempfile";
+        File storageDir = requireContext().getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+        try {
+            File imgFile = File.createTempFile(filename,".jpg",storageDir);
+            imagePath = imgFile.getAbsolutePath();
+            currentPath = imgFile.getParentFile().getParentFile().getAbsolutePath();
+            Uri imageUri = FileProvider.getUriForFile(getContext(),"com.example.memorystorage.fileprovider",imgFile);
+            Intent takePicIntent = new Intent();
+            takePicIntent.setAction(MediaStore.ACTION_IMAGE_CAPTURE);
+            takePicIntent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT,imageUri);
+            if (takePicIntent.resolveActivity(requireContext().getPackageManager()) != null) {
+                startActivityForResult(takePicIntent, REQUEST_FULL_IMAGE_CAPTURE);
+            }
+        } catch (IOException e) {
+            Toast.makeText(getContext(),"Failed to create temporary file",Toast.LENGTH_LONG);
+            Log.e(TAG, "addPhoto/ Error: " + e.getMessage());
+            throw new RuntimeException(e);
+        }
     }
+
+    /**
+     * Add selected image file to image list
+     * <p>
+     *
+     * @param requestCode   The call sign of the intent that requested the result
+     * @param resultCode    A code that symbols the status of the result of the activity
+     * @param data_back     The data returned
+     */
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data_back) {
+        super.onActivityResult(requestCode, resultCode, data_back);
+        if ((resultCode == Activity.RESULT_OK)
+                && (requestCode == REQUEST_FULL_IMAGE_CAPTURE)) {
+            imageBitmap = BitmapFactory.decodeFile(imagePath);
+//            tmpImage = (Bitmap) data_back.getExtras().get("data");
+            if (imageBitmap != null) {
+                photosCount++;
+                photos.add(imageBitmap);
+                if (photosCount == 1) {
+                    btnTakePhoto.setText("Take back photo (2)");
+                    iVFront.setImageBitmap(imageBitmap);
+                } else {
+                    btnTakePhoto.setText("Prompt for details");
+                    iVBack.setImageBitmap(imageBitmap);
+                }
+                Toast.makeText(getContext(), "Saved image.", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(getContext(), "Error saving image.", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    /**
+     * Prompting the image list to Gemini
+     * <p>
+     *
+     * @param view The view that was clicked.
+     */
+    public void photosPrompt(View view) {
+//        ProgressDialog pD = new ProgressDialog(getContext());
+//        pD.setTitle("Sent Prompt");
+//        pD.setMessage("Waiting for response...");
+//        pD.setCancelable(false);
+//        pD.show();
+//        String prompt = PHOTOS_PROMPT;
+//        geminiManager.sendTextWithPhotosPrompt(prompt, photos,
+//                new GeminiCallback() {
+//                    @Override
+//                    public void onSuccess(String result) {
+//                        if (getActivity() == null) return;
+//
+//                        getActivity().runOnUiThread(() -> {
+//                            pD.dismiss();
+//                            MemoryStick newStick = parseJsonToStick(result);
+//                            if (newStick != null) {
+//                                fillFieldsFromMemoryStick(newStick);
+//                            } else {
+//                                Toast.makeText(getContext(), "AI result could not be parsed", Toast.LENGTH_SHORT).show();
+//                            }
+//                        });
+//                    }
+//                    @Override
+//                    public void onFailure(Throwable error) {
+//                        pD.dismiss();
+//                        if (getActivity() == null) return;
+//
+//                        getActivity().runOnUiThread(() -> {
+//                            pD.dismiss();
+//                            AlertDialog.Builder adb = new AlertDialog.Builder(getContext());
+//                            adb.setTitle("Error");
+//                            adb.setMessage("" + error.getMessage());
+//                            adb.setPositiveButton("OK", null);
+//                            adb.show();
+//
+//                            Toast.makeText(getContext(), "Error: " + error.getMessage(), Toast.LENGTH_LONG).show();
+//                        });
+//
+//                        Log.e(TAG, "Error: " + error.getMessage());
+//                    }
+//                });
+        MemoryStick newStick = new MemoryStick(FormFactor.SO_DIMM,MemoryCapacity.GB_4,MemoryGeneration.DDR3,MemorySpeed.MHZ_1333,"RAMAXEL","RMT3020EE68E9F-1333","Detected from sticker on the RAM module");
+        fillFieldsFromMemoryStick(newStick);
+    }
+
+    /**
+     * פעולה המפענחת מחרוזת JSON שחזרה מה-AI וממירה אותה לעצם MemoryStick.
+     * @param result מחרוזת ה-JSON הגולמית.
+     * @return אובייקט MemoryStick או null במקרה של שגיאה.
+     */
+    private MemoryStick parseJsonToStick(String result) {
+        try {
+            // ניקוי המחרוזת מתגיות Markdown של קוד (כמו ```json ... ```)
+            // אנו מחפשים את המיקום של הסוגריים המסולסלים הראשונים והאחרונים
+            int start = result.indexOf("{");
+            int end = result.lastIndexOf("}");
+
+            if (start != -1 && end != -1 && start < end) {
+                result = result.substring(start, end + 1);
+            }
+            Log.i(TAG, result);
+            JSONObject json = new JSONObject(result);
+
+            // חילוץ נתוני ה-Enum לפי שמות הקבועים
+            FormFactor ff = FormFactor.valueOf(json.getString("formFactor"));
+            MemoryCapacity cap = MemoryCapacity.valueOf(json.getString("capacity"));
+            MemoryGeneration gen = MemoryGeneration.valueOf(json.getString("generation"));
+            MemorySpeed spd = MemorySpeed.valueOf(json.getString("speed"));
+
+            // נתונים טקסטואליים
+            String manufacturer = json.optString("manufacturer", "Unknown");
+            String serialNumber = json.optString("serialNumber", "N/A");
+            String extra = json.optString("extra_info", "AI Detection");
+
+            return new MemoryStick(ff, cap, gen, spd, manufacturer, serialNumber, extra);
+
+        } catch (JSONException | IllegalArgumentException e) {
+            Log.e(TAG, "parseJsonToStick Error: " + e.getMessage());
+            return null;
+        }
+    }
+
 
     public void logToInv(View view) {
         if (selectedFormFactor == null || selectedCapacity == null ||
                 selectedGeneration == null || selectedSpeed == null) {
             Toast.makeText(getContext(), "Please complete all selections!", Toast.LENGTH_LONG).show();
             return;
-        } else {
-            manufacturer = eTManufacturer.getText().toString();
-            serial = eTSerialNumber.getText().toString();
-            if (extraInfo == null || extraInfo.isEmpty()) {
-                extraInfo = "Typed by the user";
-            }
-
-            MemoryStick stick = new MemoryStick(selectedCapacity, selectedGeneration, selectedFormFactor,
-                    selectedSpeed.ordinal(), manufacturer, serial, extraInfo);
-            FBRef.refInventory.add(stick);
-
-            Toast.makeText(getContext(), "Stick logged: " + selectedGeneration + ", " +
-                    selectedCapacity + " at " + selectedSpeed, Toast.LENGTH_SHORT).show();
         }
+
+        manufacturer = eTManufacturer.getText().toString();
+        serial = eTSerialNumber.getText().toString();
+
+        AlertDialog.Builder adb = new AlertDialog.Builder(getContext());
+
+        if (isEditMode) {
+            // מקטע קוד עבור עדכון רכיב קיים
+            adb.setTitle("Update Entry");
+            adb.setMessage("Are you sure you want to update this stick's info?\n" +
+                    selectedFormFactor + ", " + selectedGeneration + ", " + selectedCapacity);
+
+            adb.setPositiveButton("Confirm", (dialog, which) -> {
+                extraInfo = (extraInfo == null || extraInfo.isEmpty()) ? "Updated by user" : extraInfo;
+                MemoryStick stick = new MemoryStick(selectedFormFactor, selectedCapacity,
+                        selectedGeneration, selectedSpeed, manufacturer, serial, extraInfo);
+
+                stick.setKeyId(keyID);
+                refInventory.document(keyID).set(stick).addOnSuccessListener(unused -> {
+                    Toast.makeText(getContext(), "Updated successfully!", Toast.LENGTH_LONG).show();
+                    getParentFragmentManager().popBackStack(); // חזרה למסך המלאי
+                }).addOnFailureListener(e -> Toast.makeText(getContext(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            });
+        } else {
+            // מקטע קוד עבור הכנסת רכיב חדש
+            adb.setTitle("Add Entry");
+            adb.setMessage("Are you sure you want to log this stick?\n" +
+                    selectedFormFactor + ", " + selectedGeneration + ", " + selectedCapacity);
+
+            adb.setPositiveButton("Confirm", (dialog, which) -> {
+                extraInfo = (extraInfo == null || extraInfo.isEmpty()) ? "Typed by user" : extraInfo;
+                MemoryStick stick = new MemoryStick(selectedFormFactor, selectedCapacity,
+                        selectedGeneration, selectedSpeed, manufacturer, serial, extraInfo);
+
+                DocumentReference docRef = refInventory.document();
+                String newID = docRef.getId();
+                stick.setKeyId(newID);
+
+                docRef.set(stick).addOnSuccessListener(unused -> {
+                    Toast.makeText(getContext(), "Logged successfully!", Toast.LENGTH_LONG).show();
+                    resetFields();
+                }).addOnFailureListener(e -> Toast.makeText(getContext(), "Error: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            });
+        }
+
+        adb.setNegativeButton("Cancel", null);
+        adb.show();
+    }
+
+    private void resetFields() {
+        spFormFactor.setSelection(0);
+        spCapacity.setSelection(0);
+        spGeneration.setSelection(0);
+        spSpeed.setSelection(0);
+        eTManufacturer.setText("");
+        eTSerialNumber.setText("");
+        extraInfo = "";
+        photosCount = 0;
+        photos.clear();
+        btnTakePhoto.setText("Take front photo (1)");
+        iVFront.setImageResource(0);
+        iVBack.setImageResource(0);
     }
 }

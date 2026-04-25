@@ -3,33 +3,36 @@ package com.example.memorystorage.Models;
 import com.example.memorystorage.Enums.FormFactor;
 import com.example.memorystorage.Enums.MemoryCapacity;
 import com.example.memorystorage.Enums.MemoryGeneration;
+import com.example.memorystorage.Enums.MemorySpeed;
 
-public class MemoryStick {
-    private String id;
+import java.io.Serializable;
+
+public class MemoryStick implements Serializable {
+    private String keyID;
+    private FormFactor formFactor;
     private MemoryCapacity capacity;
     private MemoryGeneration generation;
-    private FormFactor formFactor;
-    private int speedMHz;
+    private MemorySpeed speed; // שינוי מ-int ל-MemorySpeed
     private String manufacturer, serialNumber, extra_inf;
 
     public MemoryStick() {}
 
-    public MemoryStick(MemoryCapacity capacity, MemoryGeneration generation, FormFactor formFactor, int speedMHz, String manufacturer, String serialNumber, String extra_inf) {
+    public MemoryStick(FormFactor formFactor, MemoryCapacity capacity, MemoryGeneration generation, MemorySpeed speed, String manufacturer, String serialNumber, String extra_inf) {
+        this.formFactor = formFactor;
         this.capacity = capacity;
         this.generation = generation;
-        this.formFactor = formFactor;
-        this.speedMHz = speedMHz;
+        this.speed = speed;
         this.manufacturer = manufacturer;
         this.serialNumber = serialNumber;
         this.extra_inf = extra_inf;
     }
 
-    public String getId() {
-        return id;
+    public String getKeyId() {
+        return keyID;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setKeyId(String keyID) {
+        this.keyID = keyID;
     }
 
     public String getManufacturer() {
@@ -64,12 +67,12 @@ public class MemoryStick {
         this.formFactor = formFactor;
     }
 
-    public int getSpeedMHz() {
-        return speedMHz;
+    public MemorySpeed getSpeed() {
+        return speed;
     }
 
-    public void setSpeedMHz(int speedMHz) {
-        this.speedMHz = speedMHz;
+    public void setSpeed(MemorySpeed speed) {
+        this.speed = speed;
     }
 
     public String getSerialNumber() {
@@ -87,5 +90,4 @@ public class MemoryStick {
     public void setExtra_inf(String extra_inf) {
         this.extra_inf = extra_inf;
     }
-
 }

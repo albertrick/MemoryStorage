@@ -46,14 +46,15 @@ public class MainActivity extends MasterActivity {
             }
             return true;
         });
+        // הצגת פרגמנט ברירת מחדל בכניסה לאפליקציה
+        if (sIS == null) {
+            bottomNav.setSelectedItemId(R.id.nav_main);
+        }
+
     }
 
     @Override
     protected void onStart() {
         super.onStart();
-        // הצגת פרגמנט ברירת מחדל בכניסה לאפליקציה
-        if (sIS == null) {
-            bottomNav.setSelectedItemId(R.id.nav_main);
-        }
     }
 }
