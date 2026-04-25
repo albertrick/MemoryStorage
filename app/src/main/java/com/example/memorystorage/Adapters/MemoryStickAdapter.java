@@ -60,7 +60,7 @@ public class MemoryStickAdapter extends RecyclerView.Adapter<MemoryStickAdapter.
             editFrag.setArguments(bundle);
 
             ((AppCompatActivity)context).getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.fragment_container, editFrag) // ה-ID של ה-container הראשי שלך
+                    .replace(R.id.vP, editFrag) // ה-ID של ה-container הראשי שלך
                     .addToBackStack(null)
                     .commit();
         });

@@ -7,16 +7,16 @@
     android:layout_height="match_parent"
     tools:context=".Activities.MainActivity">
 
-    <!-- כאן יופיעו הפרגמנטים המשתנים -->
-    <FrameLayout
-        android:id="@+id/fragment_container"
+    <!-- ViewPager2 מחליף את ה-FrameLayout ומאפשר החלקה בין דפים -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/vP"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@id/bottom_navigation" />
+        android:layout_above="@id/bottomNav" />
 
     <!-- התפריט התחתון -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottom_navigation"
+        android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
