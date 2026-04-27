@@ -16,6 +16,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.memorystorage.Activities.MainActivity;
 import com.example.memorystorage.Enums.MemorySpeed;
 import com.example.memorystorage.Fragments.AddNewFragment;
 import com.example.memorystorage.Models.MemoryStick;
@@ -54,15 +55,9 @@ public class MemoryStickAdapter extends RecyclerView.Adapter<MemoryStickAdapter.
 
         // כפתור עריכה
         holder.btnEdit.setOnClickListener(v -> {
-            AddNewFragment editFrag = new AddNewFragment();
-            Bundle bundle = new Bundle();
-            bundle.putSerializable("edit_stick", stick); // דורש ש-MemoryStick יממש Serializable
-            editFrag.setArguments(bundle);
-
-            ((AppCompatActivity)context).getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.vP, editFrag) // ה-ID של ה-container הראשי שלך
-                    .addToBackStack(null)
-                    .commit();
+            if (context instanceof MainActivity) {
+                ((MainActivity) context).navigateToEdit(stick);
+            }
         });
     }
 

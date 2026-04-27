@@ -13,6 +13,7 @@ import com.example.memorystorage.Fragments.AddNewFragment;
 import com.example.memorystorage.Fragments.MainFragment;
 import com.example.memorystorage.Fragments.StatsFragment;
 import com.example.memorystorage.Models.MasterActivity;
+import com.example.memorystorage.Models.MemoryStick;
 import com.example.memorystorage.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
@@ -21,6 +22,8 @@ public class MainActivity extends MasterActivity {
     private ViewPager2 vP;
     private BottomNavigationView bottomNav;
     private Bundle sIS;
+    private MemoryStick stickToEdit = null;
+
     private final String TAG = "MainActivity";
 
     @Override
@@ -80,6 +83,27 @@ public class MainActivity extends MasterActivity {
             bottomNav.setSelectedItemId(R.id.nav_main);
         }
 
+    }
+
+    /**
+     * פונקציה לניווט למסך העריכה.
+     * נקראת מהאדפטור כאשר המשתמש לוחץ על כפתור העריכה.
+     * @param stick האובייקט אותו רוצים לערוך.
+     */
+    public void navigateToEdit(MemoryStick stick) {
+        this.stickToEdit = stick;
+        // מעבר לטאב של AddNewFragment (אינדקס 2)
+        vP.setCurrentItem(2);
+    }
+
+    /**
+     * מחזירה את האובייקט המיועד לעריכה ומאפסת את המשתנה.
+     * משמש את AddNewFragment ב-onResume כדי לבדוק אם הוא נפתח לצורך עריכה.
+     */
+    public MemoryStick getStickToEdit() {
+        MemoryStick temp = stickToEdit;
+        stickToEdit = null; // איפוס כדי למנוע כניסה למצב עריכה בפעם הבאה שסתם גוללים לפרגמנט
+        return temp;
     }
 
     /**

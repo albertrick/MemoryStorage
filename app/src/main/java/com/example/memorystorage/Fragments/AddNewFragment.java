@@ -37,6 +37,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.example.memorystorage.Activities.MainActivity;
 import com.example.memorystorage.Enums.FormFactor;
 import com.example.memorystorage.Enums.MemoryCapacity;
 import com.example.memorystorage.Enums.MemoryGeneration;
@@ -182,6 +183,32 @@ public class AddNewFragment extends Fragment {
                 logToInv(view);
             }
         });
+    }
+
+    /**
+     * פונקציה חדשה: בודקת בכל פעם שהפרגמנט עולה למסך האם עליו לעבור למצב עריכה.
+     * הכרחי בגלל השימוש ב-ViewPager2 שאינו משמיד את הפרגמנטים בכל מעבר.
+     */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (getActivity() instanceof MainActivity) {
+            MemoryStick stick = ((MainActivity) getActivity()).getStickToEdit();
+            if (stick != null) {
+                enterEditMode(stick);
+            }
+        }
+    }
+
+    /**
+     * מעבירה את המסך למצב עריכה וממלאת את הנתונים
+     */
+    private void enterEditMode(MemoryStick stick) {
+        this.editStick = stick;
+        this.isEditMode = true;
+        addTVTitle.setText("Edit Memory Stick");
+        addBtnEnterData.setText("Update stick in inventory");
+        fillFieldsFromMemoryStick(stick);
     }
 
     private void initViews(View view) {
