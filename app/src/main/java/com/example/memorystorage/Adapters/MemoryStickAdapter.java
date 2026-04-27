@@ -50,7 +50,7 @@ public class MemoryStickAdapter extends RecyclerView.Adapter<MemoryStickAdapter.
         holder.tvModelInfo.setText(stick.getFormFactor().toString() + " - " + stick.getSpeed());
         holder.tvManufacturer.setText(stick.getManufacturer());
 
-        // כפתור מחיקה עם אישור
+        // Delete button
         holder.btnDelete.setOnClickListener(v -> showDeleteDialog(stick, position));
 
         // כפתור עריכה
