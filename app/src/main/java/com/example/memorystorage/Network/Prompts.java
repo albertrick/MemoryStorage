@@ -1,7 +1,20 @@
 package com.example.memorystorage.Network;
 
+/**
+ * Utility class containing constant strings and JSON schemas for Gemini AI prompts.
+ * This class defines the structure and instructions used to extract technical
+ * specifications from RAM stick images.
+ *
+ * @author  Albert Levy albertrick1010@gmail.com
+ * @version 1.3
+ * @since   23/4/2026
+ */
 public class Prompts {
 
+    /**
+     * A JSON schema template representing a memory stick's technical specifications.
+     * This is used as an example for the AI to ensure consistent output formatting.
+     */
     public static final String STICK_SCHEMA = "{\n" +
             "  \"formFactor\": \"SO_DIMM\",\n" +
             "  \"capacity\": \"GB_8\",\n" +
@@ -12,6 +25,10 @@ public class Prompts {
             "  \"extra_info\": \"Detected from sticker on the RAM module\"\n" +
             "}";
 
+    /**
+     * The detailed instruction prompt sent to the Gemini AI model.
+     * It specifies the required fields, allowed enum values, and the strict JSON-only output format.
+     */
     public static final String PHOTOS_PROMPT = "Analyze these RAM stick images and extract technical specifications. " +
             "You MUST return ONLY a JSON object following the schema provided. " +
             "For the fields listed below, you MUST use ONLY the specific values provided in the brackets. " +

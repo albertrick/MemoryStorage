@@ -18,6 +18,15 @@ import com.example.memorystorage.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
 
+/**
+ * Main activity of the application that manages navigation between different fragments
+ * using a ViewPager2 and a BottomNavigationView.
+ * It coordinates the display of statistics, the main inventory list, and the add/edit screen.
+ *
+ * @author  Albert Levy albertrick1010@gmail.com
+ * @version 1.3
+ * @since   23/4/2026
+ */
 public class MainActivity extends MasterActivity {
     private ViewPager2 vP;
     private BottomNavigationView bottomNav;
@@ -26,6 +35,13 @@ public class MainActivity extends MasterActivity {
 
     private final String TAG = "MainActivity";
 
+    /**
+     * Initializes the activity, sets up the ViewPager2 with its adapter, and
+     * configures the BottomNavigationView for navigation between fragments.
+     *
+     * @param savedInstanceState If the activity is being re-initialized after previously being shut down,
+     *                           this Bundle contains the data it most recently supplied.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -38,10 +54,10 @@ public class MainActivity extends MasterActivity {
         ViewPagerAdapter adapter = new ViewPagerAdapter(this);
         vP.setAdapter(adapter);
 
-        // הגדרת דף ברירת המחדל למרכז (MainFragment)
+        // Set the default page to the center (MainFragment)
         vP.setCurrentItem(1, false);
 
-        // סנכרון: כאשר המשתמש מחליק דף, התפריט התחתון מתעדכן
+        // Sync: When the user swipes a page, the bottom menu is updated
         vP.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
@@ -60,7 +76,7 @@ public class MainActivity extends MasterActivity {
             }
         });
 
-        // הגדרת מאזין ללחיצות בתפריט
+        // Set listener for menu clicks
         bottomNav.setOnItemSelectedListener(new NavigationBarView.OnItemSelectedListener() {
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
@@ -78,7 +94,7 @@ public class MainActivity extends MasterActivity {
                 return false;
             }
         });
-        // הצגת פרגמנט ברירת מחדל בכניסה לאפליקציה
+        // Show default fragment when entering the application
         if (sIS == null) {
             bottomNav.setSelectedItemId(R.id.nav_main);
         }
@@ -86,49 +102,68 @@ public class MainActivity extends MasterActivity {
     }
 
     /**
-     * פונקציה לניווט למסך העריכה.
-     * נקראת מהאדפטור כאשר המשתמש לוחץ על כפתור העריכה.
-     * @param stick האובייקט אותו רוצים לערוך.
+     * Navigates to the edit screen (AddNewFragment) for a specific memory stick.
+     * Called from the adapter when the user clicks the edit button.
+     *
+     * @param stick The {@link MemoryStick} object to be edited.
      */
     public void navigateToEdit(MemoryStick stick) {
         this.stickToEdit = stick;
-        // מעבר לטאב של AddNewFragment (אינדקס 2)
+        // Switch to the AddNewFragment tab (index 2)
         vP.setCurrentItem(2);
     }
 
     /**
-     * מחזירה את האובייקט המיועד לעריכה ומאפסת את המשתנה.
-     * משמש את AddNewFragment ב-onResume כדי לבדוק אם הוא נפתח לצורך עריכה.
+     * Returns the memory stick object intended for editing and resets the internal variable.
+     * Used by {@code AddNewFragment} in {@code onResume} to check if it was opened for editing.
+     *
+     * @return The {@link MemoryStick} to edit, or null if not in edit mode.
      */
     public MemoryStick getStickToEdit() {
         MemoryStick temp = stickToEdit;
-        stickToEdit = null; // איפוס כדי למנוע כניסה למצב עריכה בפעם הבאה שסתם גוללים לפרגמנט
+        stickToEdit = null; // Reset to prevent entering edit mode next time the fragment is scrolled to
         return temp;
     }
 
     /**
-     * אדאפטור פנימי לניהול רשימת הפרגמנטים ב-ViewPager2.
-     * הסדר קובע את כיוון ההחלקה.
+     * Inner adapter for managing the list of fragments in the ViewPager2.
+     * The order defines the swipe direction.
      */
     private static class ViewPagerAdapter extends FragmentStateAdapter {
+        /**
+         * Constructs a new ViewPagerAdapter.
+         *
+         * @param fragmentActivity  The activity that hosts the adapter.
+         */
         public ViewPagerAdapter(@NonNull AppCompatActivity fragmentActivity) {
             super(fragmentActivity);
         }
 
+        /**
+         * Creates the fragment for the given position.
+         *
+         * @param position  The position in the ViewPager.
+         * @return The fragment corresponding to the position.
+         */
         @NonNull
         @Override
         public Fragment createFragment(int position) {
             switch (position) {
-                case 0: return new StatsFragment();   // שמאלי
-                case 1: return new MainFragment();    // מרכזי
-                case 2: return new AddNewFragment();  // ימני
+                case 0: return new StatsFragment();   // Left
+                case 1: return new MainFragment();    // Center
+                case 2: return new AddNewFragment();  // Right
                 default: return new MainFragment();
             }
         }
 
+        /**
+         * Returns the total number of pages in the ViewPager.
+         *
+         * @return The number of fragments (3).
+         */
         @Override
         public int getItemCount() {
-            return 3; // סך הכל 3 דפים
+            return 3; // Total of 3 pages
         }
     }
 }

@@ -1,6 +1,12 @@
 package com.example.memorystorage.Enums;
+
 /**
- * Enum המייצג מהירויות שעון נפוצות של זכרונות RAM.
+ * Enum representing common clock speeds for RAM memories.
+ * This provides standardized values for memory speeds in MHz.
+ *
+ * @author  Albert Levy albertrick1010@gmail.com
+ * @version 1.3
+ * @since   23/4/2026
  */
 public enum MemorySpeed {
     MHZ_66("66 MHz"),
@@ -29,10 +35,20 @@ public enum MemorySpeed {
 
     private final String label;
 
+    /**
+     * Constructs a MemorySpeed with the specified display label.
+     *
+     * @param label The human-readable label for the memory speed (e.g., "3200 MHz").
+     */
     MemorySpeed(String label) {
         this.label = label;
     }
 
+    /**
+     * Returns the display label of the memory speed.
+     *
+     * @return The formatted label.
+     */
     @Override
     public String toString() {
         return label;

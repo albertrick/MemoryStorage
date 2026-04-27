@@ -16,6 +16,10 @@ package com.example.memorystorage.Network;
  *         <li>This interface is used to handle asynchronous operations.</li>
  *     </ul>
  * </p>
+ *
+ * @author  Albert Levy albertrick1010@gmail.com
+ * @version 1.3
+ * @since   23/4/2026
  */
 public interface GeminiCallback {
     /**

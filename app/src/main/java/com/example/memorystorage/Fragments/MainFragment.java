@@ -31,8 +31,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Fragment המציג את מלאי רכיבי הזיכרון.
- * מאפשר סינון לפי סוג המארז (FormFactor) ותצוגה ב-RecyclerView.
+ * Fragment class for displaying the inventory of memory sticks.
+ * This fragment allows users to view the current inventory, filter sticks by their
+ * form factor, and see real-time updates from the Firebase Firestore database.
+ *
+ * @author  Albert Levy albertrick1010@gmail.com
+ * @version 1.3
+ * @since   23/4/2026
  */
 public class MainFragment extends Fragment {
 
@@ -43,17 +48,30 @@ public class MainFragment extends Fragment {
     private Spinner spFilterFormFactor;
     private String currentFilter = "All";
 
-    public MainFragment() {
-        // Required empty public constructor
-    }
+    public MainFragment() {}
 
+    /**
+     * Inflates the layout for this fragment.
+     *
+     * @param inflater The LayoutInflater object that can be used to inflate any views in the fragment.
+     * @param container If non-null, this is the parent view that the fragment's UI should be attached to.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed from a previous saved state.
+     * @return The View for the fragment's UI, or null.
+     */
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_main, container, false);
     }
 
+    /**
+     * Called immediately after {@link #onCreateView(LayoutInflater, ViewGroup, Bundle)} has returned.
+     * Initializes views, setup the spinner for filtering, configures the RecyclerView,
+     * and starts listening for database updates.
+     *
+     * @param view The View returned by {@link #onCreateView(LayoutInflater, ViewGroup, Bundle)}.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed from a previous saved state.
+     */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -64,11 +82,19 @@ public class MainFragment extends Fragment {
         listenToInventoryUpdates();
     }
 
+    /**
+     * Binds UI components from the layout to the class members.
+     *
+     * @param view  The root view containing the layout elements.
+     */
     private void initViews(View view) {
-        rvInventory = view.findViewById(R.id.mainRVInventory); // וודא שזה ה-ID ב-fragment_main.xml
+        rvInventory = view.findViewById(R.id.mainRVInventory); // Ensure this ID exists in fragment_main.xml
         spFilterFormFactor = view.findViewById(R.id.mainSpFormFactor);
     }
 
+    /**
+     * Initializes the RecyclerView with a custom adapter and layout manager.
+     */
     private void setupRecyclerView() {
         allSticksList = new ArrayList<>();
         filteredList = new ArrayList<>();
@@ -77,6 +103,9 @@ public class MainFragment extends Fragment {
         rvInventory.setAdapter(adapter);
     }
 
+    /**
+     * Configures the Spinner with FormFactor enum values for filtering the inventory list.
+     */
     private void setupSpinner() {
         List<String> options = new ArrayList<>();
         options.add("All");
@@ -102,7 +131,8 @@ public class MainFragment extends Fragment {
     }
 
     /**
-     * האזנה לשינויים ב-Firestore בזמן אמת.
+     * Sets up a real-time listener for Firestore inventory updates.
+     * Updates the internal list and refreshes the UI whenever data changes.
      */
     private void listenToInventoryUpdates() {
         refInventory.addSnapshotListener(new EventListener<QuerySnapshot>() {
@@ -128,7 +158,8 @@ public class MainFragment extends Fragment {
     }
 
     /**
-     * פילטור הרשימה המוצגת לפי הבחירה בספינר.
+     * Filters the inventory list based on the selected FormFactor from the spinner.
+     * Updates the adapter to reflect changes in the UI.
      */
     private void filterList() {
         filteredList.clear();

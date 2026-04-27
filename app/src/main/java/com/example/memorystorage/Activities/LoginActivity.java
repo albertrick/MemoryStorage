@@ -40,11 +40,13 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 
 /**
- * @author		Albert Levy albertrick1010@gmail.com
- * @version     1.0
- * @since		23/4/2026
- * <p>
  * Activity for handling user login and registration, including Google Sign-In.
+ * This class manages the authentication flow with Firebase, persistent login state via
+ * SharedPreferences, and switching between login and registration UI states.
+ *
+ * @author  Albert Levy albertrick1010@gmail.com
+ * @version 1.3
+ * @since   23/4/2026
  */
 public class LoginActivity extends AppCompatActivity {
 
@@ -62,6 +64,12 @@ public class LoginActivity extends AppCompatActivity {
     private static final int REQUEST_CODE_SIGN_IN = 100;
     private static final String TAG = "LoginActivity";
 
+    /**
+     * Initializes the activity, sets up the UI, and configures Google Sign-In options.
+     *
+     * @param savedInstanceState If the activity is being re-initialized after previously being shut down,
+     *                           this Bundle contains the data it most recently supplied.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -70,18 +78,21 @@ public class LoginActivity extends AppCompatActivity {
         settings = getSharedPreferences("PREFS_NAME", MODE_PRIVATE);
         initViews();
 
-        // Google Sign-In Configuration
-        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestIdToken(getString(R.string.default_web_client_id)) // Requires google-services.json
-                .requestEmail()
-                .build();
-        mGoogleSignInClient = GoogleSignIn.getClient(this, gso);
+//        // Google Sign-In Configuration
+//        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+//                .requestIdToken(getString(R.string.default_web_client_id)) // Requires google-services.json
+//                .requestEmail()
+//                .build();
+//        mGoogleSignInClient = GoogleSignIn.getClient(this, gso);
 
         stayConnect = false;
         registered = true;
         regoption();
     }
 
+    /**
+     * Finds and initializes all UI components from the layout.
+     */
     private void initViews() {
         tVtitle = findViewById(R.id.tVtitle);
         eTname = findViewById(R.id.eTname);
@@ -92,6 +103,10 @@ public class LoginActivity extends AppCompatActivity {
         btn = findViewById(R.id.btn);
     }
 
+    /**
+     * Checks if a user is already authenticated and if the "stay connected" option was selected.
+     * If so, redirects the user to the MainActivity.
+     */
     @Override
     protected void onStart() {
         super.onStart();
@@ -121,6 +136,10 @@ public class LoginActivity extends AppCompatActivity {
         startActivityForResult(signInIntent, REQUEST_CODE_SIGN_IN);
     }
 
+    /**
+     * Configures the UI to display registration options and sets up clickable spans
+     * for switching to the registration view.
+     */
     private void regoption() {
         SpannableString ss = new SpannableString("Don't have an account?\n Register here!");
         ClickableSpan span = new ClickableSpan() {
@@ -138,6 +157,10 @@ public class LoginActivity extends AppCompatActivity {
         tVregister.setMovementMethod(LinkMovementMethod.getInstance());
     }
 
+    /**
+     * Configures the UI to display login options and sets up clickable spans
+     * for switching to the login view.
+     */
     private void logoption() {
         SpannableString ss = new SpannableString("Already have an account?\n Login here!");
         ClickableSpan span = new ClickableSpan() {
@@ -155,6 +178,12 @@ public class LoginActivity extends AppCompatActivity {
         tVregister.setMovementMethod(LinkMovementMethod.getInstance());
     }
 
+    /**
+     * Handles the login or registration process based on the current state of the {@code registered} flag.
+     * Validates input fields and communicates with Firebase Authentication.
+     *
+     * @param view The view that triggered this method (usually the login/register button).
+     */
     public void logorreg(View view) {
         if (registered) {
             Log.i(TAG, "Request to sign in with email & password");
@@ -220,6 +249,9 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Saves the user's connection preferences to SharedPreferences and navigates to the MainActivity.
+     */
     private void savePrefsAndMove() {
         SharedPreferences.Editor editor = settings.edit();
         editor.putBoolean("stayConnect", cBstayconnect.isChecked());
@@ -245,6 +277,11 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Authenticates a user with Firebase using a Google account credential.
+     *
+     * @param acct The GoogleSignInAccount containing the ID token for authentication.
+     */
     private void firebaseAuthWithGoogle(GoogleSignInAccount acct) {
         AuthCredential credential = GoogleAuthProvider.getCredential(acct.getIdToken(), null);
         final ProgressDialog pd = ProgressDialog.show(this, "Google Login", "Authenticating...", true);

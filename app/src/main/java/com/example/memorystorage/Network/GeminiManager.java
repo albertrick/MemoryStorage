@@ -26,6 +26,10 @@ import kotlin.coroutines.EmptyCoroutineContext;
  * The {@code GeminiManager} class provides a simplified interface for interacting with the Gemini AI model.
  * It handles the initialization of the {@link GenerativeModel} and provides methods for sending text prompts
  * and prompts with images to the model.
+ *
+ * @author  Albert Levy albertrick1010@gmail.com
+ * @version 1.3
+ * @since   23/4/2026
  */
 public class GeminiManager {
     private static GeminiManager instance;

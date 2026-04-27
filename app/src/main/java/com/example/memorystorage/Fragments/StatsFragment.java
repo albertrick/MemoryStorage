@@ -35,11 +35,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Fragment המציג סטטיסטיקה וסינון מתקדם של מלאי הזכרונות.
+ * Fragment class for displaying statistics and advanced filtering of the memory inventory.
+ * This fragment allows users to filter the inventory by multiple criteria (form factor, capacity,
+ * generation, and speed) and see the total count of matches in real-time.
+ *
+ * @author  Albert Levy albertrick1010@gmail.com
+ * @version 1.3
+ * @since   23/4/2026
  */
 public class StatsFragment extends Fragment {
 
-    // רכיבי תצוגה - שמות המשתנים הותאמו ל-IDs ב-XML
+    // UI components - Variable names match the IDs in the XML layout
     private Spinner statSpFormFactor, statSpCapacity, statSpGeneration, statSpSpeed;
     private TextView statTVTotal;
     private RecyclerView statRVInventory;
@@ -48,7 +54,7 @@ public class StatsFragment extends Fragment {
     private ArrayList<MemoryStick> allSticks = new ArrayList<>();
     private ArrayList<MemoryStick> filteredSticks = new ArrayList<>();
 
-    // משתני בחירה נוכחיים (null מייצג "All")
+    // Current selection variables (null represents "All")
     private FormFactor filterFF = null;
     private MemoryCapacity filterCap = null;
     private MemoryGeneration filterGen = null;
@@ -56,12 +62,27 @@ public class StatsFragment extends Fragment {
 
     public StatsFragment() {}
 
+    /**
+     * Inflates the layout for this fragment.
+     *
+     * @param inflater The LayoutInflater object that can be used to inflate any views in the fragment.
+     * @param container If non-null, this is the parent view that the fragment's UI should be attached to.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed from a previous saved state.
+     * @return The View for the fragment's UI, or null.
+     */
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_stats, container, false);
     }
 
+    /**
+     * Called immediately after {@link #onCreateView(LayoutInflater, ViewGroup, Bundle)} has returned.
+     * Initializes views, setup the RecyclerView, configures all spinners, and loads data from Firestore.
+     *
+     * @param view The View returned by {@link #onCreateView(LayoutInflater, ViewGroup, Bundle)}.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed from a previous saved state.
+     */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -72,8 +93,12 @@ public class StatsFragment extends Fragment {
         loadDataFromFirestore();
     }
 
+    /**
+     * Binds UI components from the layout to the class members using their XML IDs.
+     *
+     * @param view  The root view containing the layout elements.
+     */
     private void initViews(View view) {
-        // קישור רכיבים לפי ה-IDs מקובץ העיצוב
         statSpFormFactor = view.findViewById(R.id.statSpFormFactor);
         statSpCapacity = view.findViewById(R.id.statSpCapacity);
         statSpGeneration = view.findViewById(R.id.statSpGeneration);
@@ -82,12 +107,18 @@ public class StatsFragment extends Fragment {
         statRVInventory = view.findViewById(R.id.statRVInventory);
     }
 
+    /**
+     * Initializes the RecyclerView with a custom adapter and layout manager.
+     */
     private void setupRecyclerView() {
         adapter = new MemoryStickAdapter(requireContext(), filteredSticks);
         statRVInventory.setLayoutManager(new LinearLayoutManager(requireContext()));
         statRVInventory.setAdapter(adapter);
     }
 
+    /**
+     * Configures all Spinners in the fragment with their respective Enum values.
+     */
     private void setupAllSpinners() {
         setupSingleSpinner(statSpFormFactor, FormFactor.values(), "FormFactor");
         setupSingleSpinner(statSpCapacity, MemoryCapacity.values(), "Capacity");
@@ -96,7 +127,12 @@ public class StatsFragment extends Fragment {
     }
 
     /**
-     * מגדיר ספינר בודד עם אופציית "All" בראשו.
+     * Configures a specific Spinner with data, including an "All" option at the top.
+     * Handles item selection to update filters and refresh the displayed list.
+     *
+     * @param spinner       The Spinner to configure.
+     * @param enumValues    The array of Enum constants to populate the Spinner.
+     * @param type          The type of data being filtered (e.g., "FormFactor", "Capacity").
      */
     private void setupSingleSpinner(Spinner spinner, Object[] enumValues, String type) {
         List<String> list = new ArrayList<>();
@@ -143,6 +179,13 @@ public class StatsFragment extends Fragment {
         });
     }
 
+    /**
+     * Helper function to get friendly display text for the Spinner based on Enum toString().
+     *
+     * @param type      The type of Enum (FormFactor, Capacity, Generation, Speed).
+     * @param enumName  The technical name of the Enum constant.
+     * @return The user-friendly string representation.
+     */
     private String getDisplayText(String type, String enumName) {
         try {
             switch (type) {
@@ -155,6 +198,12 @@ public class StatsFragment extends Fragment {
         } catch (Exception e) { return enumName; }
     }
 
+    /**
+     * Updates the corresponding filter variable based on the Spinner selection.
+     *
+     * @param type  The type of data to update (e.g., "FormFactor").
+     * @param value The selected Enum name as a string, or null for "All".
+     */
     private void updateFilterVariable(String type, String value) {
         try {
             switch (type) {
@@ -167,7 +216,7 @@ public class StatsFragment extends Fragment {
     }
 
     /**
-     * טוען את הנתונים מ-Firestore ומאזין לשינויים.
+     * Loads inventory data from Firestore and listens for real-time updates.
      */
     private void loadDataFromFirestore() {
         refInventory.addSnapshotListener(new EventListener<QuerySnapshot>() {
@@ -190,7 +239,8 @@ public class StatsFragment extends Fragment {
     }
 
     /**
-     * מבצע סינון על הרשימה המלאה לפי כל ארבעת הפרמטרים שנבחרו.
+     * Performs multi-criteria filtering on the full inventory list based on current selections.
+     * Updates the UI to show the total results found and refreshes the adapter.
      */
     private void filterData() {
         filteredSticks.clear();
@@ -200,8 +250,6 @@ public class StatsFragment extends Fragment {
             if (filterFF != null && stick.getFormFactor() != filterFF) matches = false;
             if (filterCap != null && stick.getCapacity() != filterCap) matches = false;
             if (filterGen != null && stick.getGeneration() != filterGen) matches = false;
-
-            // השוואת מהירות
             if (filterSpd != null && stick.getSpeed() != filterSpd) matches = false;
 
             if (matches) filteredSticks.add(stick);

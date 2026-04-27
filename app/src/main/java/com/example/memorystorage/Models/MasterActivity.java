@@ -17,10 +17,6 @@ import com.example.memorystorage.R;
 import java.util.List;
 
 /**
- * @author		Albert Levy albertrick1010@gmail.com
- * @version     1.0
- * @since		23/4/2026
- * <p>
  * MasterActivity serves as a base class for activities within the application,
  * providing common functionality such as an options menu for navigation,
  * account disconnection, and application exit.
@@ -35,6 +31,10 @@ import java.util.List;
  * sensitive operations like account disconnection or exiting the app.
  * It also prevents redundant navigation by checking if the current activity
  * is already the one the user is trying to navigate to.
+ *
+ * @author  Albert Levy albertrick1010@gmail.com
+ * @version 1.3
+ *  * @since   23/4/2026
  */
 public class MasterActivity extends AppCompatActivity {
     private final String TAG = "MasterActivity";

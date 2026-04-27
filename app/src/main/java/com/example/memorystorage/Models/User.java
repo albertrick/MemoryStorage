@@ -1,13 +1,13 @@
 package com.example.memorystorage.Models;
 
 /**
- * @author		Albert Levy albertrick1010@gmail.com
- * @version     1.0
- * @since		23/4/2026
- * <p>
  * Represents a user in the application.
  * This class stores information about a user, including their unique ID and username.
  * It provides constructors for creating User objects and methods to access and modify user details.
+ * <p>
+ * @author		Albert Levy albertrick1010@gmail.com
+ * @version     1.0
+ * @since		23/4/2026
  */
 public class User {
     private String uid;

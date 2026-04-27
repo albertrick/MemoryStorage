@@ -60,19 +60,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A simple {@link Fragment} subclass.
- * create an instance of this fragment.
+ * Fragment class for adding new memory sticks to the inventory or editing existing ones.
+ * This fragment provides an interface for capturing photos, utilizing Gemini AI for automatic
+ * data extraction, and manual entry of memory stick specifications.
+ *
+ * @author  Albert Levy albertrick1010@gmail.com
+ * @version 1.3
+ * @since   23/4/2026
  */
 public class AddNewFragment extends Fragment {
 
-    // רכיבי ממשק המשתמש
+    // UI components
     private TextView addTVTitle;
     private ImageView addIVFront, addIVBack;
     private Button addBtnTakePhoto, addBtnPrompt, addBtnEnterData;
     private Spinner addSpFormFactor, addSpCapacity, addSpGeneration, addSpSpeed;
     private EditText addETManufacturer, addETSerialNumber;
 
-    // משתנים גלובליים לשמירת הבחירות - כעת כולם מטיפוס Enum
+    // Global variables for selections - all using Enum types
     private FormFactor selectedFormFactor;
     private MemoryCapacity selectedCapacity;
     private MemoryGeneration selectedGeneration;
@@ -84,7 +89,7 @@ public class AddNewFragment extends Fragment {
     private static final int REQUEST_READ_EXTERNAL_STORAGE_PERMISSION = 102;
     private static final int REQUEST_FULL_IMAGE_CAPTURE = 202;
 
-    private String currentPath, imagePath;
+    private String imagePath;
     private GeminiManager geminiManager;
     private int photosCount;
     private ArrayList<Bitmap> photos;
@@ -93,6 +98,14 @@ public class AddNewFragment extends Fragment {
 
     public AddNewFragment() {}
 
+    /**
+     * Initializes the fragment's UI and requests necessary permissions.
+     *
+     * @param inflater The LayoutInflater object that can be used to inflate any views in the fragment.
+     * @param container If non-null, this is the parent view that the fragment's UI should be attached to.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed from a previous saved state.
+     * @return The View for the fragment's UI, or null.
+     */
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -129,6 +142,13 @@ public class AddNewFragment extends Fragment {
         }
     }
 
+    /**
+     * Called immediately after {@link #onCreateView(LayoutInflater, ViewGroup, Bundle)} has returned.
+     * Initializes views, setup spinners, and handles potential edit mode from arguments.
+     *
+     * @param view The View returned by {@link #onCreateView(LayoutInflater, ViewGroup, Bundle)}.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed from a previous saved state.
+     */
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -186,8 +206,8 @@ public class AddNewFragment extends Fragment {
     }
 
     /**
-     * פונקציה חדשה: בודקת בכל פעם שהפרגמנט עולה למסך האם עליו לעבור למצב עריכה.
-     * הכרחי בגלל השימוש ב-ViewPager2 שאינו משמיד את הפרגמנטים בכל מעבר.
+     * Checks if the fragment should enter edit mode whenever it resumes.
+     * Necessary because ViewPager2 might not destroy fragments between transitions.
      */
     @Override
     public void onResume() {
@@ -201,7 +221,9 @@ public class AddNewFragment extends Fragment {
     }
 
     /**
-     * מעבירה את המסך למצב עריכה וממלאת את הנתונים
+     * Transitions the screen to edit mode and populates fields with stick data.
+     *
+     * @param stick The {@link MemoryStick} to edit.
      */
     private void enterEditMode(MemoryStick stick) {
         this.editStick = stick;
@@ -211,6 +233,11 @@ public class AddNewFragment extends Fragment {
         fillFieldsFromMemoryStick(stick);
     }
 
+    /**
+     * Binds UI components from the layout to the class members.
+     *
+     * @param view The root view containing the layout elements.
+     */
     private void initViews(View view) {
         addTVTitle = view.findViewById(R.id.addTVTitle);
 
@@ -231,6 +258,9 @@ public class AddNewFragment extends Fragment {
         addBtnEnterData = view.findViewById(R.id.addBtnEnterData);
     }
 
+    /**
+     * Configures all Spinners in the fragment with their respective Enum values.
+     */
     private void setupAllSpinners() {
         setupSpinner(addSpFormFactor, getEnumNamesWithPrompt(FormFactor.values()), "FormFactor");
         setupSpinner(addSpCapacity, getEnumNamesWithPrompt(MemoryCapacity.values()), "Capacity");
@@ -238,6 +268,13 @@ public class AddNewFragment extends Fragment {
         setupSpinner(addSpSpeed, getEnumNamesWithPrompt(MemorySpeed.values()), "Speed");
     }
 
+    /**
+     * Configures a specific Spinner with data and handles item selection.
+     *
+     * @param spinner The Spinner to configure.
+     * @param data The list of strings to populate the Spinner.
+     * @param type The type of data being selected (e.g., "FormFactor", "Capacity").
+     */
     private void setupSpinner(Spinner spinner, List<String> data, String type) {
         // יצירת Adapter מותאם שמציג את ה-toString() היפה של ה-Enum במקום את השם הטכני
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(requireContext(),
@@ -281,8 +318,11 @@ public class AddNewFragment extends Fragment {
     }
 
     /**
-     * פונקציית עזר להמרת Enum לרשימת מחרוזות עם כותרת "Choose:"
-     * משתמשת בשמות ה-Enum (name) לצורך ה-mapping ב-switch, אך ה-Spinner יציג את ה-toString().
+     * Helper function to convert an Enum array to a list of strings with a "Choose:" prompt.
+     * Uses Enum names for mapping while the Spinner displays the toString() value.
+     *
+     * @param enumValues The array of Enum constants.
+     * @return A list of strings containing the prompt and Enum names.
      */
     private List<String> getEnumNamesWithPrompt(Object[] enumValues) {
         List<String> list = new ArrayList<>();
@@ -295,7 +335,11 @@ public class AddNewFragment extends Fragment {
     }
 
     /**
-     * פונקציית עזר להצגת טקסט ידידותי בספינר
+     * Helper function to get friendly display text for the Spinner based on Enum toString().
+     *
+     * @param type     The type of Enum (FormFactor, Capacity, Generation, Speed).
+     * @param enumName The technical name of the Enum constant.
+     * @return The user-friendly string representation.
      */
     private String getDisplayText(String type, String enumName) {
         try {
@@ -309,6 +353,12 @@ public class AddNewFragment extends Fragment {
         } catch (Exception e) { return enumName; }
     }
 
+    /**
+     * Updates the corresponding global selection variable based on the Spinner selection.
+     *
+     * @param type The type of data to update.
+     * @param value The selected Enum name as a string.
+     */
     private void updateGlobalVariable(String type, String value) {
         try {
             switch (type) {
@@ -331,8 +381,10 @@ public class AddNewFragment extends Fragment {
     }
 
     /**
-     * פונקציה המכינה את המסך למצב עריכה.
-     * השינויים: מילוי שדות, עדכון ה-ID הקיים, ושינוי טקסטים בלחצן ובכותרת.
+     * Prepares the screen for edit mode by filling fields with existing data,
+     * updating the key ID, and changing button/title text.
+     *
+     * @param stick The {@link MemoryStick} object to be edited.
      */
     private void fillFieldsFromMemoryStick(MemoryStick stick) {
         if (stick == null) return;
@@ -360,7 +412,6 @@ public class AddNewFragment extends Fragment {
         try {
             File imgFile = File.createTempFile(filename,".jpg",storageDir);
             imagePath = imgFile.getAbsolutePath();
-//            currentPath = imgFile.getParentFile().getParentFile().getAbsolutePath();
             Uri imageUri = FileProvider.getUriForFile(getContext(),"com.example.memorystorage.fileprovider",imgFile);
             Intent takePicIntent = new Intent();
             takePicIntent.setAction(MediaStore.ACTION_IMAGE_CAPTURE);
@@ -454,9 +505,11 @@ public class AddNewFragment extends Fragment {
     }
 
     /**
-     * פעולה המפענחת מחרוזת JSON שחזרה מה-AI וממירה אותה לעצם MemoryStick.
-     * @param result מחרוזת ה-JSON הגולמית.
-     * @return אובייקט MemoryStick או null במקרה של שגיאה.
+     * Parses a JSON string returned from the AI and converts it into a MemoryStick object.
+     * Extracts fields for form factor, capacity, generation, speed, manufacturer, and serial number.
+     *
+     * @param result The raw JSON string from Gemini AI.
+     * @return A {@link MemoryStick} object populated with extracted data, or null if parsing fails.
      */
     private MemoryStick parseJsonToStick(String result) {
         try {
@@ -491,6 +544,12 @@ public class AddNewFragment extends Fragment {
     }
 
 
+    /**
+     * Handles the logic for logging a new memory stick or updating an existing one in the inventory.
+     * Validates input and shows a confirmation dialog before proceeding with Firebase operations.
+     *
+     * @param view The view that was clicked to trigger the log operation.
+     */
     public void logToInv(View view) {
         if (selectedFormFactor == null || selectedCapacity == null ||
                 selectedGeneration == null || selectedSpeed == null) {
@@ -546,6 +605,9 @@ public class AddNewFragment extends Fragment {
         adb.show();
     }
 
+    /**
+     * Resets all input fields and selections in the fragment to their default values.
+     */
     private void resetFields() {
         addSpFormFactor.setSelection(0);
         addSpCapacity.setSelection(0);
